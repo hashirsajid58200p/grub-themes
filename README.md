@@ -5,7 +5,7 @@
 [![Themes](https://img.shields.io/badge/Themes-11%20Included-F59E0B?style=flat-square)](#theme-gallery)
 [![GRUB / GRUB2](https://img.shields.io/badge/GRUB-GRUB%20%26%20GRUB2-111827?style=flat-square&logo=linux&logoColor=white)](#supported-distributions)
 [![Resolutions](https://img.shields.io/badge/Resolutions-1080p%20%7C%202K%20%7C%204K%20%7C%20Auto-2563EB?style=flat-square)](#installation)
-[![License: MIT](https://img.shields.io/badge/License-MIT-3B82F6?style=flat-square)](./LICENSE)
+[![License: GPL-3.0](https://img.shields.io/badge/License-GPL--3.0-3B82F6?style=flat-square)](./LICENSE)
 
 ---
 
@@ -99,4 +99,6 @@ Each theme folder includes a clean background without the corner watermark (`No 
 
 ## License
 
-Released under the [MIT License](./LICENSE).
+Released under the [GNU General Public License v3.0](./LICENSE).
+
+> **Note:** GPL-3.0 applies to the theme configuration, layout, and installer scripts. Any third-party artwork or trademarks belong to their respective owners and are included for personal, non-commercial use.
