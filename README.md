@@ -97,6 +97,17 @@ Each theme folder includes a clean background without the corner watermark (`No 
 
 ---
 
+## Support & Connect
+
+If these themes made your Linux setup cleaner, you can support my open-source work or follow along for future themes and tools:
+
+[![Patreon](https://img.shields.io/badge/Patreon-Support%20My%20Work-FF424D?style=flat-square&logo=patreon&logoColor=white)](https://www.patreon.com/c/HashirSajid)
+[![GitHub](https://img.shields.io/badge/GitHub-hashirsajid58200p-181717?style=flat-square&logo=github&logoColor=white)](https://github.com/hashirsajid58200p)
+[![LinkedIn](https://img.shields.io/badge/LinkedIn-Hashir%20Sajid-0A66C2?style=flat-square&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/hashirsajid)
+[![X](https://img.shields.io/badge/X-%40hs58200p-000000?style=flat-square&logo=x&logoColor=white)](https://x.com/hs58200p)
+
+---
+
 ## License
 
 Released under the [GNU General Public License v3.0](./LICENSE).
