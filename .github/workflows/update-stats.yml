@@ -1,0 +1,160 @@
+name: Update Download Stats
+
+on:
+  schedule:
+    - cron: '0 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  update-stats:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch GNOME-Look & GitHub Release Downloads
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - << 'PY'
+          import json
+          import os
+          import time
+          import urllib.request
+          from datetime import datetime, timezone
+
+          GNOME_USER = "hashirsajid58200d"
+          GH_USER = "hashirsajid58200p"
+
+          THEMES = {
+              2320970: "forest-dawn-grub-theme",
+              2321018: "windows-xp-bliss-grub-theme",
+              2321022: "earth-and-moon-grub-theme",
+              2320981: "star-wars-posters-grub-theme",
+              2320998: "goku-drinking-coffee-grub-theme",
+              2320993: "goku-and-vegeta-grub-theme",
+              2321004: "goku-ui-grub-theme",
+              2320974: "minions-grub-theme",
+              2321009: "the-nun-grub-theme",
+              2320971: "gta-06-poster-01-grub-theme",
+              2320973: "gta-06-poster-02-grub-theme",
+          }
+
+          def fetch_json(url, headers=None, retries=4, timeout=45):
+              req_headers = {"User-Agent": "grub-themes-stats-bot/1.0"}
+              if headers:
+                  req_headers.update(headers)
+              last_err = None
+              for attempt in range(1, retries + 1):
+                  try:
+                      req = urllib.request.Request(url, headers=req_headers)
+                      with urllib.request.urlopen(req, timeout=timeout) as resp:
+                          return json.loads(resp.read().decode("utf-8"))
+                  except Exception as e:
+                      last_err = e
+                      print(f"Attempt {attempt}/{retries} failed for {url}: {e}")
+                      if attempt < retries:
+                          time.sleep(attempt * 5)
+              raise RuntimeError(f"Failed to fetch {url}: {last_err}")
+
+          # 1. Fetch all GNOME-Look products for user via OCS API
+          gnome_counts = {}
+          extra_gnome_total = 0
+          page = 0
+          while True:
+              url = f"https://api.gnome-look.org/ocs/v1/content/data?user={GNOME_USER}&page={page}&format=json"
+              payload = fetch_json(url)
+              items = payload.get("data") or []
+              if not items:
+                  break
+              for item in items:
+                  pid = int(item["id"])
+                  dl = int(item.get("downloads", 0))
+                  if pid in THEMES:
+                      gnome_counts[THEMES[pid]] = dl
+                  else:
+                      extra_gnome_total += dl
+              total_items = int(payload.get("totalitems") or 0)
+              items_per_page = int(payload.get("itemsperpage") or len(items))
+              page += 1
+              if page * items_per_page >= total_items:
+                  break
+
+          if len(gnome_counts) < len(THEMES):
+              missing = set(THEMES.values()) - set(gnome_counts.keys())
+              raise RuntimeError(f"Incomplete GNOME-Look fetch; missing: {missing}")
+
+          # 2. Fetch GitHub Release downloads for all 12 repos
+          gh_headers = {
+              "Accept": "application/vnd.github+json",
+              "Authorization": f"Bearer {os.environ['GITHUB_TOKEN']}",
+          }
+          gh_counts = {}
+          all_repos = ["grub-themes"] + list(THEMES.values())
+          for repo in all_repos:
+              url = f"https://api.github.com/repos/{GH_USER}/{repo}/releases?per_page=100"
+              try:
+                  releases = fetch_json(url, headers=gh_headers, retries=2, timeout=20)
+              except Exception:
+                  releases = fetch_json(url, headers={"Accept": "application/vnd.github+json"}, retries=3, timeout=20)
+              dl_sum = 0
+              for rel in releases:
+                  for asset in rel.get("assets") or []:
+                      dl_sum += int(asset.get("download_count", 0))
+              gh_counts[repo] = dl_sum
+
+          # 3. Build Shields.io endpoint JSON files
+          os.makedirs("/tmp/stats_out/badges", exist_ok=True)
+          grand_total = gh_counts["grub-themes"] + extra_gnome_total
+          summary = {
+              "updated_at": datetime.now(timezone.utc).isoformat(),
+              "total_downloads": 0,
+              "themes": {},
+          }
+
+          def write_badge(path, count):
+              data = {
+                  "schemaVersion": 1,
+                  "label": "Downloads",
+                  "message": f"{count:,}",
+                  "color": "16A34A",
+                  "cacheSeconds": 3600,
+              }
+              with open(path, "w", encoding="utf-8") as f:
+                  json.dump(data, f, indent=2)
+                  f.write("\n")
+
+          for repo in THEMES.values():
+              combined = gnome_counts[repo] + gh_counts[repo]
+              grand_total += combined
+              summary["themes"][repo] = {
+                  "gnome_look": gnome_counts[repo],
+                  "github_releases": gh_counts[repo],
+                  "total": combined,
+              }
+              write_badge(f"/tmp/stats_out/badges/{repo}.json", combined)
+
+          summary["total_downloads"] = grand_total
+          summary["hub_github_releases"] = gh_counts["grub-themes"]
+          write_badge("/tmp/stats_out/badges/total.json", grand_total)
+
+          with open("/tmp/stats_out/stats.json", "w", encoding="utf-8") as f:
+              json.dump(summary, f, indent=2)
+              f.write("\n")
+
+          print(f"Computed grand total: {grand_total:,} downloads across {len(THEMES)} themes")
+          PY
+
+      - name: Publish to orphan stats branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cd /tmp/stats_out
+          git init -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -q --orphan stats
+          git add badges stats.json
+          git commit -q -m "chore(stats): update download counters"
+          git remote add origin "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push -q --force origin stats
