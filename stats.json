@@ -1,0 +1,62 @@
+{
+  "updated_at": "2026-12-12T04:59:48.990727+00:00",
+  "total_downloads": 5515,
+  "themes": {
+    "forest-dawn-grub-theme": {
+      "gnome_look": 972,
+      "github_releases": 0,
+      "total": 972
+    },
+    "windows-xp-bliss-grub-theme": {
+      "gnome_look": 1166,
+      "github_releases": 0,
+      "total": 1166
+    },
+    "earth-and-moon-grub-theme": {
+      "gnome_look": 710,
+      "github_releases": 0,
+      "total": 710
+    },
+    "star-wars-posters-grub-theme": {
+      "gnome_look": 608,
+      "github_releases": 0,
+      "total": 608
+    },
+    "goku-drinking-coffee-grub-theme": {
+      "gnome_look": 233,
+      "github_releases": 0,
+      "total": 233
+    },
+    "goku-and-vegeta-grub-theme": {
+      "gnome_look": 450,
+      "github_releases": 0,
+      "total": 450
+    },
+    "goku-ui-grub-theme": {
+      "gnome_look": 277,
+      "github_releases": 0,
+      "total": 277
+    },
+    "minions-grub-theme": {
+      "gnome_look": 334,
+      "github_releases": 0,
+      "total": 334
+    },
+    "the-nun-grub-theme": {
+      "gnome_look": 276,
+      "github_releases": 0,
+      "total": 276
+    },
+    "gta-06-poster-01-grub-theme": {
+      "gnome_look": 203,
+      "github_releases": 0,
+      "total": 203
+    },
+    "gta-06-poster-02-grub-theme": {
+      "gnome_look": 286,
+      "github_releases": 0,
+      "total": 286
+    }
+  },
+  "hub_github_releases": 0
+}
